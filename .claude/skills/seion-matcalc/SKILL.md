@@ -17,6 +17,22 @@ $PY -m pytest -q -p no:cacheprovider tools/materials   # 41개 통과해야 계�
 ```
 설치나 테스트가 실패하면 계산값을 내지 말고 그 사실을 보고한다.
 
+**torch 는 무겁다 — 설치 전에 확인.** torch 가 필요한 것은 결정 MLIP(`seion_crystal.py` 전체)과 베이지안 실험설계(`seion_micro.py doe` — Optuna GPSampler 가 내부에서 torch 사용) 두 가지다.
+- **macOS (맥미니·맥스튜디오, Apple Silicon)**: PyPI 기본 휠이 CPU/MPS 전용이라 위 명령 그대로 설치하면 된다.
+- **Linux (클라우드 세션 포함)**: PyPI 기본 torch 는 CUDA 라이브러리까지 받아 **약 2.8 GB** 다. CPU 전용 휠을 먼저 넣고 나머지를 설치한다 (`torch==2.15.0` 고정은 `2.15.0+cpu` 와 맞으므로 다시 받지 않는다).
+  ```bash
+  python3 -m venv ~/.seion-venv
+  ~/.seion-venv/bin/pip install -q torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+  ~/.seion-venv/bin/pip install -q -r tools/materials/requirements.txt
+  ```
+  세션 네트워크가 `download.pytorch.org` 를 막으면 이 명령이 실패한다. 그때는 아래 가벼운 설치를 쓴다.
+- **가벼운 설치 (torch 없이)**: `seion_crystal.py` 와 `seion_micro.py doe` 를 쓸 수 없다. 시험은 torch 가 필요한 6개를 빼고 35개를 돌린다 — 자동 시험(`.github/workflows/materials-tests.yml`)과 같은 범위.
+  ```bash
+  grep -v -E '^(torch|mace-torch|chgnet|phonopy)==' tools/materials/requirements.txt > /tmp/req-lite.txt
+  python3 -m venv ~/.seion-venv && ~/.seion-venv/bin/pip install -q -r /tmp/req-lite.txt
+  ```
+  이 경우 결정 계산·실험설계 제안은 "torch 미설치로 실행 불가"라고 보고하고 값을 내지 않는다.
+
 ## 2. 명령
 | 하려는 것 | 명령 |
 |---|---|

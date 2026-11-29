@@ -5,7 +5,8 @@ pyscf==2.15.1
 geometric==1.1.1
 cantera==3.2.0
 pytest
-# A: 결정 시뮬레이션 (MLIP + 포논)
+# A: 결정 시뮬레이션 (MLIP + 포논) — torch 는 seion_micro doe(베이지안 실험설계)도 사용
+# Linux 에서 PyPI 기본 torch 는 CUDA 포함 약 2.8 GB. CPU 전용 설치법: .claude/skills/seion-matcalc/SKILL.md 1절
 torch==2.15.0
 mace-torch==0.3.17
 chgnet==0.4.2
