@@ -1,0 +1,44 @@
+# 세이온 소재 계산 도구(tools/materials) 자동 시험
+#   - tools/materials 또는 이 파일이 바뀐 push·PR 마다 실행, Actions 탭에서 수동 실행도 가능
+#   - torch 계열(torch·mace-torch·chgnet·phonopy)은 수 GB 라 설치하지 않는다.
+#     torch 가 필요한 시험 6개(결정 MLIP 5 + 베이지안 실험설계 1)는 제외하고 나머지 35개를 돌린다.
+#     이 6개는 대표 PC(맥미니·맥스튜디오)에서 전체 설치 후 확인한다 — .claude/skills/seion-matcalc/SKILL.md
+name: 소재 계산 도구 시험
+
+on:
+  push:
+    paths: ["tools/materials/**", ".github/workflows/materials-tests.yml"]
+  pull_request:
+    paths: ["tools/materials/**", ".github/workflows/materials-tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 의존성 설치 (torch 계열 제외)
+        run: |
+          grep -v -E '^(torch|mace-torch|chgnet|phonopy)==' tools/materials/requirements.txt > /tmp/req-ci.txt
+          python -m pip install -q --upgrade pip
+          python -m pip install -q -r /tmp/req-ci.txt
+
+      - name: 시험 (torch 필요 6개 제외)
+        run: |
+          C=tools/materials/test_seion_crystal.py
+          python -m pytest -q -p no:cacheprovider tools/materials \
+            --deselect $C::test_relax_si_lattice \
+            --deselect $C::test_phonon_si_stable_and_cv \
+            --deselect $C::test_qha_aluminium_300K \
+            --deselect $C::test_qha_mgo_300K \
+            --deselect $C::test_md_smoke \
+            --deselect tools/materials/test_seion_micro.py::test_doe_balance_and_finds_better_than_start
