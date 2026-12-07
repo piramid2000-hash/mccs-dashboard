@@ -26,6 +26,11 @@ export KIPRIS_KEY='발급받은키'
 등록 후 터미널·Claude 를 다시 시작한다.
 
 ## 3. MCP 설치 (대표 PC 에서 1회)
+
+> **korean-patent MCP 는 로컬 전용이다.** `.mcp.json` 이 `~/.seion-mcp/korean-patent-mcp` 를 가리키므로, 아래 설치를 한 PC(맥미니·맥스튜디오)에서 연 Claude Code 에서만 동작한다.
+> 클라우드 세션(claude.ai/code·아이패드)에서는 이 경로가 없어 `/mcp` 에 `korean-patent` 가 failed 로 보인다 — 오류가 아니라 정상이다.
+> 클라우드에서 특허를 찾아야 하면 patent-search 스킬의 동봉 스크립트(`.claude/skills/patent-search/scripts/`)를 쓴다. 이 스크립트는 Python 표준 라이브러리만 쓰므로 설치가 필요 없지만, 세션에 `KIPRIS_KEY` 가 있어야 하고 세션 네트워크가 `plus.kipris.or.kr` 를 허용해야 한다.
+
 저장소 폴더에서:
 ```bash
 bash tools/mcp/setup_korean_patent_mcp.sh          # macOS / Linux
