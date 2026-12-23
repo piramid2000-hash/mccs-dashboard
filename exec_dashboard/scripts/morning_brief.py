@@ -125,21 +125,23 @@ def main():
           f"out={len(brief['new_out'])} delays={len(brief['delays'])}")
 
     to = [x.strip() for x in os.environ.get("BRIEF_TO", "").split(",") if x.strip()]
-    if a.dry_run or not to:
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pw = os.environ.get("SMTP_PASSWORD", "").strip()
+    if a.dry_run or not to or not smtp_user or not smtp_pw:
         mail_preview = out.with_name(out.stem + "_메일미리보기.html")
         mail_preview.write_text("<meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
                                 + email_body(brief, wb, asof, os.environ.get("DASHBOARD_URL", "")), encoding="utf-8")
-        print("메일 발송 생략 (dry-run 또는 BRIEF_TO 없음) → 메일 미리보기 파일 생성")
+        print("메일 발송 생략 (dry-run 또는 BRIEF_TO/SMTP 설정 없음) → 메일 미리보기 파일 생성")
         return
     msg = EmailMessage()
     msg["Subject"] = f"[아침 브리핑] {asof:%m/%d} {brief['headline'][0][:40]}"
-    msg["From"] = os.environ["SMTP_USER"]
+    msg["From"] = smtp_user
     msg["To"] = ", ".join(to)
     msg.set_content("HTML 메일입니다. 첨부 파일을 열어 주세요.")
     msg.add_alternative(email_body(brief, wb, asof, os.environ.get("DASHBOARD_URL", "")), subtype="html")
     msg.add_attachment(report.encode("utf-8"), maintype="text", subtype="html", filename=out.name)
     with smtplib.SMTP_SSL(os.environ.get("SMTP_HOST", "smtp.gmail.com"), int(os.environ.get("SMTP_PORT", "465"))) as s:
-        s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+        s.login(smtp_user, smtp_pw)
         s.send_message(msg)
     print(f"메일 발송 완료 → {len(to)}명")
 

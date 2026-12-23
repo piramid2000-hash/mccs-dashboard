@@ -96,7 +96,8 @@ def stamp(pdf: bytes, url: str, lines: list[str], position: str = "우상") -> b
         raise ValueError("암호가 걸린 PDF")
     writer = PdfWriter()
     cache = {}
-    for page in reader.pages:
+    for src_page in reader.pages:
+        page = writer.add_page(src_page)
         if page.get("/Rotate", 0):
             page.transfer_rotation_to_content()
         box = page.cropbox
@@ -105,7 +106,6 @@ def stamp(pdf: bytes, url: str, lines: list[str], position: str = "우상") -> b
         if key not in cache:
             cache[key] = PdfReader(io.BytesIO(_overlay(w, h, url, lines, pos))).pages[0]
         page.merge_transformed_page(cache[key], Transformation().translate(float(box.left), float(box.bottom)))
-        writer.add_page(page)
     out = io.BytesIO()
     writer.write(out)
     return out.getvalue()
